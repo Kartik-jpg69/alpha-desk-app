@@ -1,0 +1,430 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+  <meta name="theme-color" content="#0b1020" />
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="./icon.svg" />
+  <title>Alpha Desk</title>
+  <style>
+    :root {
+      --bg:#0b1020; --card:#121a30; --card2:#17213c; --line:#253359;
+      --text:#e8eefc; --muted:#93a4c7; --accent:#38bdf8;
+      --green:#22c55e; --amber:#f59e0b; --red:#ef4444; --purple:#a78bfa;
+    }
+    * { box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+    body { margin:0; font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
+           background:var(--bg); color:var(--text); padding:14px 14px 92px; }
+    .hdr { display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:12px; }
+    .brand { display:flex; align-items:center; gap:10px; }
+    .brand h1 { font-size:20px; margin:0; }
+    .sub { font-size:12px; color:var(--muted); }
+    .hdr-btns { display:flex; gap:6px; }
+    .btn { background:var(--card2); color:var(--text); border:1px solid var(--line);
+           border-radius:10px; padding:8px 11px; font-size:13px; font-weight:600; cursor:pointer; }
+    .btn:active { transform:scale(.98); }
+    .btn-primary { background:linear-gradient(135deg,#0ea5e9,#22c55e); border:none; color:#05111f; }
+    .btn-green { background:rgba(34,197,94,.16); border-color:rgba(34,197,94,.5); color:#86efac; }
+    .btn-red { background:rgba(239,68,68,.14); border-color:rgba(239,68,68,.45); color:#fca5a5; }
+    .kpis { display:grid; grid-template-columns:repeat(3,1fr); gap:8px; margin-bottom:10px; }
+    .kpi { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:10px; }
+    .kpi .v { font-size:22px; font-weight:800; line-height:1.1; }
+    .kpi .l { font-size:11px; color:var(--muted); margin-top:3px; }
+    .quota { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:10px 12px; margin-bottom:12px; }
+    .quota-top { display:flex; justify-content:space-between; font-size:12px; color:var(--muted); margin-bottom:6px; }
+    .bar { height:7px; border-radius:99px; background:#1e293b; overflow:hidden; }
+    .bar > div { height:100%; background:linear-gradient(90deg,#38bdf8,#22c55e); }
+    .tabs { display:flex; gap:6px; overflow-x:auto; padding-bottom:6px; margin-bottom:10px; scrollbar-width:none; }
+    .tab { white-space:nowrap; padding:7px 12px; border-radius:999px; font-size:12px; font-weight:700;
+           background:var(--card); border:1px solid var(--line); color:var(--muted); cursor:pointer; }
+    .tab.active { background:#1e3a5f; border-color:var(--accent); color:var(--text); }
+    .card { background:var(--card); border:1px solid var(--line); border-radius:14px; padding:13px; margin-bottom:12px; }
+    .card-top { display:flex; justify-content:space-between; align-items:flex-start; gap:8px; }
+    .aid { font-family:ui-monospace,SFMono-Regular,Menlo,monospace; font-size:17px; font-weight:800; color:#fff; }
+    .badge { font-size:10px; font-weight:800; padding:4px 8px; border-radius:999px; letter-spacing:.4px; }
+    .b-READY_TO_SUBMIT { background:rgba(34,197,94,.2); color:#86efac; border:1px solid rgba(34,197,94,.5); }
+    .b-PENDING_CORR { background:rgba(245,158,11,.18); color:#fcd34d; border:1px solid rgba(245,158,11,.45); }
+    .b-BLOCKED_HIGH_CORR { background:rgba(239,68,68,.18); color:#fca5a5; border:1px solid rgba(239,68,68,.45); }
+    .b-SUBMITTED, .b-APPROVED { background:rgba(167,139,250,.18); color:#ddd6fe; border:1px solid rgba(167,139,250,.45); }
+    .b-REJECTED { background:rgba(148,163,184,.16); color:#cbd5e1; border:1px solid rgba(148,163,184,.35); }
+    .meta { font-size:12px; color:var(--muted); margin:4px 0 9px; }
+    .grid { display:grid; grid-template-columns:repeat(4,1fr); gap:6px; margin-bottom:10px; }
+    .m { background:var(--card2); border-radius:8px; padding:6px 7px; }
+    .m .mv { font-size:13px; font-weight:700; }
+    .m .ml { font-size:10px; color:var(--muted); }
+    pre { margin:0 0 8px; background:#080d1a; border:1px solid var(--line); border-radius:9px;
+          padding:9px; font-size:11px; color:#dbeafe; white-space:pre-wrap; word-break:break-word; }
+    .actions { display:flex; flex-wrap:wrap; gap:7px; margin-top:8px; }
+    .actions .btn { flex:1 1 auto; text-align:center; text-decoration:none; }
+    .corr-row { display:flex; gap:6px; margin-top:8px; }
+    input { width:100%; background:#080d1a; border:1px solid var(--line); color:var(--text);
+            border-radius:8px; padding:8px 10px; font-size:13px; }
+    .setup { background:var(--card); border:1px solid var(--accent); border-radius:14px; padding:14px; margin-bottom:12px; }
+    .setup h2 { font-size:16px; margin:0 0 8px; }
+    .setup label { display:block; font-size:12px; color:var(--muted); margin:8px 0 3px; }
+    .setup p { font-size:12px; color:var(--muted); margin:6px 0; line-height:1.4; }
+    .empty { text-align:center; color:var(--muted); padding:28px 12px; font-size:13px; }
+    .toast { position:fixed; bottom:18px; left:50%; transform:translateX(-50%);
+             background:#10243d; border:1px solid var(--accent); color:var(--text);
+             padding:10px 16px; border-radius:999px; font-size:13px; font-weight:600;
+             box-shadow:0 10px 30px rgba(0,0,0,.45); display:none; z-index:99; max-width:92vw; text-align:center; }
+    .foot { text-align:center; font-size:11px; color:var(--muted); margin-top:12px; }
+    .pending-banner { background:rgba(56,189,248,.12); border:1px solid rgba(56,189,248,.4); border-radius:10px;
+                      padding:8px 11px; font-size:12px; margin-bottom:10px; display:none; }
+  </style>
+</head>
+<body>
+  <div class="hdr">
+    <div class="brand">
+      <img src="./icon.svg" width="34" height="34" style="border-radius:9px" alt="Alpha Desk" />
+      <div>
+        <h1>Alpha Desk</h1>
+        <div class="sub" id="subtitle">Standalone · Offline-First</div>
+      </div>
+    </div>
+    <div class="hdr-btns">
+      <button class="btn" onclick="syncNow()">Sync</button>
+      <button class="btn" onclick="toggleSettings()">⚙</button>
+    </div>
+  </div>
+
+  <div class="setup" id="settings" style="display:none">
+    <h2>Private GitHub Sync Settings</h2>
+    <p>Stored <strong>only on this phone</strong> (`localStorage`). Never committed anywhere.</p>
+    <label>Private Data Repo (`owner/repo`)</label>
+    <input id="cfg-repo" placeholder="AnuragKashyap1647/alpha-desk-data" />
+    <label>Branch</label>
+    <input id="cfg-branch" value="main" />
+    <label>Fine-Grained GitHub Token (Contents: Read & Write)</label>
+    <input id="cfg-token" type="password" placeholder="github_pat_..." />
+    <div class="actions">
+      <button class="btn btn-primary" onclick="saveSettings()">Save & Sync</button>
+      <button class="btn" onclick="toggleSettings()">Close</button>
+    </div>
+  </div>
+
+  <div class="pending-banner" id="pending-banner"></div>
+
+  <div class="kpis">
+    <div class="kpi"><div class="v" id="k-today" style="color:var(--accent)">–</div><div class="l">Found Today</div></div>
+    <div class="kpi"><div class="v" id="k-ready" style="color:var(--green)">–</div><div class="l">Ready to Submit</div></div>
+    <div class="kpi"><div class="v" id="k-pending" style="color:var(--amber)">–</div><div class="l">Pending Corr</div></div>
+    <div class="kpi"><div class="v" id="k-blocked" style="color:var(--red)">–</div><div class="l">High Corr Blocked</div></div>
+    <div class="kpi"><div class="v" id="k-sub" style="color:var(--purple)">–</div><div class="l">Submitted</div></div>
+    <div class="kpi"><div class="v" id="k-total">–</div><div class="l">Total Tracked</div></div>
+  </div>
+
+  <div class="quota">
+    <div class="quota-top"><span id="q-left">Quota: –</span><span id="q-right">Cores: –</span></div>
+    <div class="bar"><div id="q-bar" style="width:0%"></div></div>
+  </div>
+
+  <div class="tabs" id="tabs"></div>
+  <div id="list"></div>
+  <div class="foot" id="foot">Manual submit only · Works offline</div>
+  <div class="toast" id="toast"></div>
+
+<script>
+const CFG_KEY = "alpha_desk_cfg_v1";
+const LEDGER_CACHE = "alpha_desk_ledger_v1";
+const TABS = [
+  ["READY_TO_SUBMIT", "Ready"],
+  ["PENDING_CORR", "Pending Corr"],
+  ["BLOCKED_HIGH_CORR", "High Corr"],
+  ["SUBMITTED", "Submitted"],
+  ["ALL", "All"],
+];
+let state = { ledger: null, bucket: "READY_TO_SUBMIT", initTab: false };
+
+function toast(msg) {
+  const el = document.getElementById("toast");
+  el.textContent = msg;
+  el.style.display = "block";
+  clearTimeout(window._t);
+  window._t = setTimeout(() => el.style.display = "none", 3200);
+}
+function esc(s) { return String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])); }
+function fmt(v, d=2) { return (v === null || v === undefined) ? "–" : Number(v).toFixed(d); }
+
+function getCfg() {
+  try { return JSON.parse(localStorage.getItem(CFG_KEY) || "{}"); } catch { return {}; }
+}
+function toggleSettings() {
+  const el = document.getElementById("settings");
+  const show = el.style.display === "none";
+  if (show) {
+    const cfg = getCfg();
+    document.getElementById("cfg-repo").value = cfg.repo || "";
+    document.getElementById("cfg-branch").value = cfg.branch || "main";
+    document.getElementById("cfg-token").value = cfg.token || "";
+  }
+  el.style.display = show ? "block" : "none";
+}
+async function saveSettings() {
+  const cfg = {
+    repo: document.getElementById("cfg-repo").value.trim().replace(/^https:\/\/github\.com\//, "").replace(/\.git$/, ""),
+    branch: document.getElementById("cfg-branch").value.trim() || "main",
+    token: document.getElementById("cfg-token").value.trim(),
+  };
+  if (!cfg.repo || !cfg.token) { toast("Enter repo and token."); return; }
+  localStorage.setItem(CFG_KEY, JSON.stringify(cfg));
+  document.getElementById("settings").style.display = "none";
+  await syncNow();
+}
+
+function b64EncodeUnicode(str) {
+  const bytes = new TextEncoder().encode(str);
+  let bin = "";
+  for (const b of bytes) bin += String.fromCharCode(b);
+  return btoa(bin);
+}
+function b64DecodeUnicode(b64) {
+  const bin = atob(b64.replace(/\s+/g, ""));
+  const bytes = Uint8Array.from(bin, (c) => c.charCodeAt(0));
+  return new TextDecoder().decode(bytes);
+}
+
+async function ghGet(path) {
+  const cfg = getCfg();
+  const url = `https://api.github.com/repos/${cfg.repo}/contents/${path}?ref=${encodeURIComponent(cfg.branch || "main")}&_=${Date.now()}`;
+  const r = await fetch(url, {
+    headers: { Authorization: `Bearer ${cfg.token}`, Accept: "application/vnd.github+json" },
+  });
+  if (r.status === 404) return { sha: null, data: null };
+  if (!r.ok) throw new Error(`GitHub ${r.status}: ${(await r.text()).slice(0, 120)}`);
+  const j = await r.json();
+  return { sha: j.sha, data: JSON.parse(b64DecodeUnicode(j.content)) };
+}
+
+async function ghPut(path, data, message, sha) {
+  const cfg = getCfg();
+  const url = `https://api.github.com/repos/${cfg.repo}/contents/${path}`;
+  const body = {
+    message,
+    content: b64EncodeUnicode(JSON.stringify(data, null, 2) + "\n"),
+    branch: cfg.branch || "main",
+  };
+  if (sha) body.sha = sha;
+  const r = await fetch(url, {
+    method: "PUT",
+    headers: {
+      Authorization: `Bearer ${cfg.token}`,
+      Accept: "application/vnd.github+json",
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify(body),
+  });
+  if (!r.ok) throw new Error(`GitHub write ${r.status}: ${(await r.text()).slice(0, 120)}`);
+  return r.json();
+}
+
+function segregate(c) {
+  const cutoff = c.is_power_pool ? 0.50 : 0.70;
+  if (c.review_status === "submitted") return { bucket: "SUBMITTED", cutoff };
+  if (c.review_status === "approved") return { bucket: "APPROVED", cutoff };
+  if ((c.prod_corr != null && c.prod_corr >= cutoff) || (c.self_corr != null && c.self_corr >= cutoff)) {
+    return { bucket: "BLOCKED_HIGH_CORR", cutoff };
+  }
+  if (c.review_status === "rejected") return { bucket: "REJECTED", cutoff };
+  if (c.after_cost_sharpe == null || c.prod_corr == null) return { bucket: "PENDING_CORR", cutoff };
+  return { bucket: "READY_TO_SUBMIT", cutoff };
+}
+
+async function queueAction(action) {
+  const cur = await ghGet("actions.json");
+  const list = Array.isArray(cur.data) ? cur.data : [];
+  const item = { id: `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`, ts: new Date().toISOString(), status: "pending", ...action };
+  list.push(item);
+  await ghPut("actions.json", list, `phone: ${action.type} ${action.alpha_id || ""}`.trim(), cur.sha);
+  return list;
+}
+
+async function syncNow() {
+  const cfg = getCfg();
+  if (!cfg.repo || !cfg.token) {
+    document.getElementById("settings").style.display = "block";
+    return;
+  }
+  try {
+    document.getElementById("subtitle").textContent = "Syncing with GitHub…";
+    const [ledRes, actRes] = await Promise.all([ghGet("ledger.json"), ghGet("actions.json")]);
+    if (!ledRes.data) {
+      toast("No ledger.json yet — run `cli.py gh-sync` on laptop.");
+      document.getElementById("subtitle").textContent = "Waiting for first laptop push";
+      return;
+    }
+    state.ledger = ledRes.data;
+    localStorage.setItem(LEDGER_CACHE, JSON.stringify(state.ledger));
+    const pendingActs = (Array.isArray(actRes.data) ? actRes.data : []).filter((a) => a.status === "pending");
+    const banner = document.getElementById("pending-banner");
+    if (pendingActs.length) {
+      banner.style.display = "block";
+      banner.textContent = `${pendingActs.length} action(s) queued for laptop (${pendingActs.map((a) => a.type + " " + (a.alpha_id || "")).join(", ")})`;
+    } else {
+      banner.style.display = "none";
+    }
+    render();
+    toast("Synced!");
+  } catch (e) {
+    toast(e.message);
+    document.getElementById("subtitle").textContent = "Offline cache (sync failed)";
+  }
+}
+
+function render() {
+  const d = state.ledger;
+  if (!d) return;
+  const cands = d.candidates || [];
+  const buckets = { READY_TO_SUBMIT:0, PENDING_CORR:0, BLOCKED_HIGH_CORR:0, APPROVED:0, SUBMITTED:0, REJECTED:0 };
+  const today = new Date().toISOString().slice(0, 10);
+  let foundToday = 0;
+  for (const c of cands) {
+    const s = segregate(c);
+    c._bucket = s.bucket;
+    c._cutoff = s.cutoff;
+    buckets[s.bucket] = (buckets[s.bucket] || 0) + 1;
+    if ((c.created_at || "").startsWith(d.today || today) && !["BLOCKED_HIGH_CORR","REJECTED"].includes(s.bucket)) {
+      foundToday++;
+    }
+  }
+  if (!state.initTab) {
+    state.initTab = true;
+    if (buckets.READY_TO_SUBMIT === 0 && buckets.PENDING_CORR > 0) state.bucket = "PENDING_CORR";
+  }
+
+  document.getElementById("k-today").textContent = d.found_today ?? foundToday;
+  document.getElementById("k-ready").textContent = buckets.READY_TO_SUBMIT;
+  document.getElementById("k-pending").textContent = buckets.PENDING_CORR;
+  document.getElementById("k-blocked").textContent = buckets.BLOCKED_HIGH_CORR;
+  document.getElementById("k-sub").textContent = buckets.SUBMITTED + buckets.APPROVED;
+  document.getElementById("k-total").textContent = cands.length;
+
+  const updatedTxt = d.updated_at ? d.updated_at.replace("T"," ").slice(0,16) + " UTC" : "cached";
+  document.getElementById("subtitle").textContent = `Week ${d.week || "?"}/12 · ${updatedTxt}`;
+
+  const q = d.quota || {};
+  const lim = q.limit || 1800, used = q.used || 0;
+  document.getElementById("q-left").textContent = `Quota: ${used} / ${lim} (${Math.max(0, lim - used)} left)`;
+  document.getElementById("q-right").textContent = `Cores: ${q.slots_used ?? 0} / ${d.max_cores || 3}`;
+  document.getElementById("q-bar").style.width = `${Math.min(100, Math.round((used / lim) * 100))}%`;
+  document.getElementById("foot").textContent = `Private GitHub Sync · Chrome: ${d.chrome_profile_label || "Profile 2"} · Manual submit only`;
+
+  const counts = { ALL: cands.length, ...buckets, SUBMITTED: buckets.SUBMITTED + buckets.APPROVED };
+  document.getElementById("tabs").innerHTML = TABS.map(([k, lbl]) =>
+    `<div class="tab ${state.bucket === k ? "active" : ""}" onclick="state.bucket='${k}';render()">${lbl} (${counts[k] || 0})</div>`
+  ).join("");
+
+  const items = cands.filter((c) =>
+    state.bucket === "ALL" ? true :
+    state.bucket === "SUBMITTED" ? (c._bucket === "SUBMITTED" || c._bucket === "APPROVED") :
+    c._bucket === state.bucket
+  );
+  const el = document.getElementById("list");
+  if (!items.length) { el.innerHTML = `<div class="empty">No alphas in this bucket.</div>`; return; }
+
+  el.innerHTML = items.map((c) => `
+    <div class="card">
+      <div class="card-top">
+        <div>
+          <div class="aid">${esc(c.alpha_id)}</div>
+          <div class="meta">${esc(c.hypothesis_id)} · ${esc(c.region)} D${c.delay} ${esc(c.universe)} · ${esc(c.neutralization)} · d${c.decay}</div>
+        </div>
+        <span class="badge b-${esc(c._bucket)}">${esc(c._bucket.replaceAll("_"," "))}</span>
+      </div>
+      <div class="grid">
+        <div class="m"><div class="mv">${fmt(c.train_sharpe)}</div><div class="ml">Train S</div></div>
+        <div class="m"><div class="mv" style="color:var(--green)">${fmt(c.test_sharpe)}</div><div class="ml">Test S (2Y)</div></div>
+        <div class="m"><div class="mv">${fmt(c.fitness)}</div><div class="ml">Fitness</div></div>
+        <div class="m"><div class="mv">${fmt(c.after_cost_sharpe)}</div><div class="ml">AfterCost</div></div>
+        <div class="m"><div class="mv">${c.turnover != null ? (c.turnover*100).toFixed(2)+"%" : "–"}</div><div class="ml">Turnover</div></div>
+        <div class="m"><div class="mv">${c.retention_pct != null ? c.retention_pct+"%" : "–"}</div><div class="ml">Retention</div></div>
+        <div class="m"><div class="mv" style="color:${c.prod_corr==null?"var(--amber)":(c.prod_corr<c._cutoff?"var(--green)":"var(--red)")}">${c.prod_corr!=null?Number(c.prod_corr).toFixed(3):"pend"}</div><div class="ml">Prod &lt;${c._cutoff}</div></div>
+        <div class="m"><div class="mv">${c.self_corr!=null?Number(c.self_corr).toFixed(3):"pend"}</div><div class="ml">SelfCorr</div></div>
+      </div>
+      <pre>${esc(c.description)}</pre>
+      <div class="actions">
+        <button class="btn btn-primary" onclick="letsSubmit('${esc(c.alpha_id)}')">Let's Submit (Laptop)</button>
+        <button class="btn" onclick="copyDesc('${esc(c.alpha_id)}')">Copy Desc</button>
+        <a class="btn" href="${esc(c.brain_url)}" target="_blank" rel="noopener">Phone Link</a>
+      </div>
+      <div class="corr-row">
+        <input id="pc-${esc(c.alpha_id)}" type="number" step="0.001" placeholder="ProdCorr" value="${c.prod_corr ?? ""}" />
+        <input id="sc-${esc(c.alpha_id)}" type="number" step="0.001" placeholder="SelfCorr" value="${c.self_corr ?? ""}" />
+        <button class="btn" onclick="saveCorr('${esc(c.alpha_id)}')">Save</button>
+      </div>
+      <div class="actions">
+        <button class="btn btn-green" onclick="markAlpha('${esc(c.alpha_id)}','submitted')">Mark Submitted</button>
+        <button class="btn btn-red" onclick="markAlpha('${esc(c.alpha_id)}','rejected')">Reject</button>
+      </div>
+    </div>
+  `).join("");
+}
+
+async function copyDesc(id) {
+  const c = (state.ledger?.candidates || []).find((x) => x.alpha_id === id);
+  if (!c) return;
+  try { await navigator.clipboard.writeText(c.description); toast("Description copied!"); }
+  catch { toast("Long-press description box to copy."); }
+}
+
+async function letsSubmit(id) {
+  try {
+    await queueAction({ type: "open_brain", alpha_id: id });
+    toast(`Queued! Laptop Chrome opens ${id} on next sync.`);
+    await syncNow();
+  } catch (e) { toast(e.message); }
+}
+
+async function saveCorr(id) {
+  const pcRaw = document.getElementById("pc-" + id).value;
+  const scRaw = document.getElementById("sc-" + id).value;
+  if (pcRaw === "" && scRaw === "") { toast("Enter ProdCorr or SelfCorr."); return; }
+  const pc = pcRaw === "" ? null : Number(pcRaw);
+  const sc = scRaw === "" ? null : Number(scRaw);
+  try {
+    const ledRes = await ghGet("ledger.json");
+    const led = ledRes.data;
+    const c = (led.candidates || []).find((x) => x.alpha_id === id);
+    if (c) {
+      if (pc !== null) c.prod_corr = pc;
+      if (sc !== null) c.self_corr = sc;
+      led.updated_at = new Date().toISOString();
+      await ghPut("ledger.json", led, `phone: corr ${id}`, ledRes.sha);
+      state.ledger = led;
+      localStorage.setItem(LEDGER_CACHE, JSON.stringify(led));
+    }
+    await queueAction({ type: "corr", alpha_id: id, prod_corr: pc, self_corr: sc });
+    render();
+    toast(`Saved ${id} correlation!`);
+  } catch (e) { toast(e.message); }
+}
+
+async function markAlpha(id, status) {
+  try {
+    const ledRes = await ghGet("ledger.json");
+    const led = ledRes.data;
+    const c = (led.candidates || []).find((x) => x.alpha_id === id);
+    if (c) {
+      c.review_status = status;
+      led.updated_at = new Date().toISOString();
+      await ghPut("ledger.json", led, `phone: ${status} ${id}`, ledRes.sha);
+      state.ledger = led;
+      localStorage.setItem(LEDGER_CACHE, JSON.stringify(led));
+    }
+    await queueAction({ type: "mark", alpha_id: id, review_status: status });
+    render();
+    toast(`${id} marked ${status}`);
+  } catch (e) { toast(e.message); }
+}
+
+// Boot offline cache immediately, then sync live from GitHub
+if ("serviceWorker" in navigator) navigator.serviceWorker.register("./sw.js").catch(() => {});
+try {
+  const cached = JSON.parse(localStorage.getItem(LEDGER_CACHE) || "null");
+  if (cached) { state.ledger = cached; render(); }
+} catch {}
+syncNow();
+</script>
+</body>
+</html>
