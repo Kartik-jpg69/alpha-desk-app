@@ -1,0 +1,19 @@
+{
+  "name": "Alpha Desk",
+  "short_name": "Alpha Desk",
+  "description": "Standalone offline-first Alpha Research queue & correlation ledger synced via private GitHub.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0b1020",
+  "theme_color": "#0b1020",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
